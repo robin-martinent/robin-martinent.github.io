@@ -1289,6 +1289,159 @@ html.theme-light .theme-toggle .theme-icon--moon {
   color: var(--bg);
 }
 
+/* Runner animation for motion design skill - only on hover */
+.skill-card[data-skill="motion"]:hover .runner-svg .arm-left {
+  transform-origin: 12px 10px;
+  animation: runArmLeft 0.6s ease-in-out infinite;
+}
+.skill-card[data-skill="motion"]:hover .runner-svg .arm-right {
+  transform-origin: 12px 10px;
+  animation: runArmRight 0.6s ease-in-out infinite;
+}
+.skill-card[data-skill="motion"]:hover .runner-svg .leg-left {
+  transform-origin: 12px 14.5px;
+  animation: runLegLeft 0.6s ease-in-out infinite;
+}
+.skill-card[data-skill="motion"]:hover .runner-svg .leg-right {
+  transform-origin: 12px 14.5px;
+  animation: runLegRight 0.6s ease-in-out infinite;
+}
+
+@keyframes runArmLeft {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-45deg); }
+}
+@keyframes runArmRight {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(45deg); }
+}
+@keyframes runLegLeft {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(35deg); }
+}
+@keyframes runLegRight {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-35deg); }
+}
+
+/* ============================================================
+   Skill icon hover animations
+   ============================================================ */
+
+.skill-icon svg { overflow: visible; }
+
+/* 01 Montage : le triangle devient pause */
+.ico-montage .pause { opacity: 0; }
+.ico-montage .play, .ico-montage .pause { transition: opacity .2s; }
+.skill-card:hover .ico-montage .play { opacity: 0; }
+.skill-card:hover .ico-montage .pause { opacity: 1; }
+
+/* 02 Motion design : une image cle suit la courbe */
+.skill-card:hover .ico-motion .cle { animation: ico-motion 1.4s linear infinite alternate; }
+@keyframes ico-motion {
+  0.0% { transform: translate(-9.00px, 7.00px); }
+  8.3% { transform: translate(-8.53px, 6.98px); }
+  16.7% { transform: translate(-7.32px, 6.78px); }
+  25.0% { transform: translate(-5.64px, 6.08px); }
+  33.3% { transform: translate(-3.78px, 4.66px); }
+  41.7% { transform: translate(-1.88px, 2.55px); }
+  50.0% { transform: translate(0.00px, 0.00px); }
+  58.3% { transform: translate(1.88px, -2.55px); }
+  66.7% { transform: translate(3.78px, -4.66px); }
+  75.0% { transform: translate(5.64px, -6.08px); }
+  83.3% { transform: translate(7.32px, -6.78px); }
+  91.7% { transform: translate(8.53px, -6.98px); }
+  100.0% { transform: translate(9.00px, -7.00px); }
+}
+
+/* 03 Illustration : la plume bouge et trace avec sa pointe */
+.ico-illu .trace { opacity: 0; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.skill-card:hover .ico-illu .trace { opacity: 1; animation: ico-trace 2s linear infinite; }
+.skill-card:hover .ico-illu .plume { animation: ico-plume 2s linear infinite; }
+@keyframes ico-plume {
+  0% { transform: translate(0px, 0px) scale(1); }
+  15% { transform: translate(0.70px, 6.70px) scale(0.65); }
+  20% { transform: translate(1.01px, 5.49px) scale(0.65); }
+  25% { transform: translate(1.44px, 4.73px) scale(0.65); }
+  30% { transform: translate(1.97px, 4.39px) scale(0.65); }
+  35% { transform: translate(2.58px, 4.33px) scale(0.65); }
+  40% { transform: translate(3.30px, 4.47px) scale(0.65); }
+  45% { transform: translate(4.08px, 4.70px) scale(0.65); }
+  50% { transform: translate(4.91px, 4.93px) scale(0.65); }
+  55% { transform: translate(5.82px, 5.07px) scale(0.65); }
+  60% { transform: translate(6.75px, 5.01px) scale(0.65); }
+  65% { transform: translate(7.70px, 4.67px) scale(0.65); }
+  70% { transform: translate(8.71px, 3.91px) scale(0.65); }
+  75% { transform: translate(9.70px, 2.70px) scale(0.65); }
+  85% { transform: translate(9.70px, 2.70px) scale(0.65); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+@keyframes ico-trace {
+  0%, 15% { stroke-dashoffset: 100; }
+  20% { stroke-dashoffset: 89.1; }
+  25% { stroke-dashoffset: 81.5; }
+  30% { stroke-dashoffset: 76.0; }
+  35% { stroke-dashoffset: 70.5; }
+  40% { stroke-dashoffset: 64.2; }
+  45% { stroke-dashoffset: 57.1; }
+  50% { stroke-dashoffset: 49.6; }
+  55% { stroke-dashoffset: 41.6; }
+  60% { stroke-dashoffset: 33.5; }
+  65% { stroke-dashoffset: 24.6; }
+  70% { stroke-dashoffset: 13.6; }
+  75% { stroke-dashoffset: 0.0; }
+  100% { stroke-dashoffset: 0; }
+}
+
+/* 04 Dev web : les chevrons s'ecartent, le slash apparait */
+.ico-dev path { transition: transform .25s ease, opacity .25s ease; }
+.ico-dev .slash { opacity: 0; }
+.skill-card:hover .ico-dev .slash { opacity: 1; }
+.skill-card:hover .ico-dev .g { transform: translateX(-3px); }
+.skill-card:hover .ico-dev .d { transform: translateX(3px); }
+
+/* 05 Realisation : le clap se ferme */
+.ico-clap .bras { transform-origin: 3px 10px; transform: rotate(-18deg); }
+.skill-card:hover .ico-clap .bras { animation: ico-clap 1.2s ease-in infinite; }
+@keyframes ico-clap {
+  0%, 100% { transform: rotate(-18deg); }
+  35% { transform: rotate(-28deg); }
+  50%, 75% { transform: rotate(0deg); }
+}
+
+/* 06 Impression 3D : le carre monte couche par couche */
+.ico-print .objet { transform-origin: 12px 19px; }
+.skill-card:hover .ico-print .objet { animation: ico-objet 2.8s steps(7, end) infinite; }
+.skill-card:hover .ico-print .portique { animation: ico-portique 2.8s steps(7, end) infinite; }
+.skill-card:hover .ico-print .tete { animation: ico-tete .35s ease-in-out infinite alternate; }
+@keyframes ico-objet { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes ico-portique { from { transform: translateY(7px); } to { transform: translateY(0); } }
+@keyframes ico-tete { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
+
+/* 07 IA : les broches grandissent */
+.ico-ia .haut { transform-origin: 12px 6px; }
+.ico-ia .bas { transform-origin: 12px 18px; }
+.ico-ia .gauche { transform-origin: 6px 12px; }
+.ico-ia .droite { transform-origin: 18px 12px; }
+.ico-ia g { transition: transform .3s ease-out; }
+.skill-card:hover .ico-ia .haut, .skill-card:hover .ico-ia .bas { transform: scaleY(2); }
+.skill-card:hover .ico-ia .gauche, .skill-card:hover .ico-ia .droite { transform: scaleX(2); }
+
+/* 08 Reparation PC : la cle serre et desserre */
+.ico-cle path { transform-origin: 17.5px 6.5px; }
+.skill-card:hover .ico-cle path { animation: ico-cle .8s ease-in-out infinite; }
+@keyframes ico-cle { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(-14deg); } }
+
+/* 09 Gestion de projet : les barres se remplissent, puis la coche */
+.ico-projet .barre { transform-box: fill-box; transform-origin: left center; }
+.ico-projet .coche { stroke-dasharray: 100; }
+.skill-card:hover .ico-projet .barre { animation: ico-barre 2.4s ease-out infinite both; }
+.skill-card:hover .ico-projet .b2 { animation-delay: .25s; }
+.skill-card:hover .ico-projet .b3 { animation-delay: .5s; }
+.skill-card:hover .ico-projet .coche { animation: ico-coche 2.4s ease-out infinite; }
+@keyframes ico-barre { 0% { transform: scaleX(0); } 25%, 100% { transform: scaleX(1); } }
+@keyframes ico-coche { 0%, 45% { stroke-dashoffset: 100; opacity: 0; } 46% { opacity: 1; } 65%, 100% { stroke-dashoffset: 0; opacity: 1; } }
+
 .skill-card h3 {
   font-family: var(--font-display);
   font-size: 15px;

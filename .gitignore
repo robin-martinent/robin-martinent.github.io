@@ -1,2 +1,11 @@
 .vscode/
 .claude/
+graphify-out/
+node_modules/
+dist/
+.wrangler/
+*.log
+*.sqlite
+*.sqlite-*
+.DS_Store
+Thumbs.db
