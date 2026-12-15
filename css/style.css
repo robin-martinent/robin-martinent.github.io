@@ -4030,3 +4030,30 @@ html.theme-light .title-line.chrome {
     transform: none !important;
   }
 }
+
+/* FOOTER : herbe ASCII (theme clair uniquement) */
+.footer-grass { display: none; }
+html.theme-light .footer-inner--rich {
+  position: relative;
+  padding-bottom: 210px;
+}
+html.theme-light .footer-grass {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+html.theme-light .footer-inner--rich .footer-col {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 0 4px var(--bg), 0 0 8px var(--bg), 0 0 8px var(--bg);
+}
+
+/* Pour forcer l'affichage en theme sombre (diagnostic) : ajoute ?grass=force a l'URL */
+html.footer-grass-force .footer-grass,
+html.theme-light .footer-grass {
+  display: block;
+}
