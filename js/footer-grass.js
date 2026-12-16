@@ -28,6 +28,110 @@
   let plants = [], w = 0, h = 0, raf = 0, visible = false, start = null;
   const mouse = { x: -999, y: -999, sx: -999, sy: -999 };
 
+  // --- LAPIN RARE ---
+  const RABBIT_FRAMES = [
+    // frame 0: au repos
+    ['  \\\\  //  ', ' ( o.o ) ', '  > ^ <  ', '  /   \\  '],
+    // frame 1: saut préparé
+    ['  \\\\  //  ', ' ( o.o ) ', '  > ^ <  ', ' /  _  \\ ', '  ~ ~    '],
+    // frame 2: en l\'air
+    ['    \\\\//    ', '  ( o.o )  ', '   > ^ <   ', '  /  ~  \\  ', '    ~ ~    '],
+    // frame 3: atterrissage
+    ['  \\\\  //  ', ' ( >.< ) ', '  > _ <  ', '  /   \\  ', '  ~ ~    '],
+    // frame 4: rebond
+    ['  //  \\\\  ', ' ( o.o ) ', '  > ^ <  ', '  \\   /  ', '    ~    '],
+  ];
+  const RABBIT_COLOR = '#e8d5c4';
+  const RABBIT_EYE = '#2d1b12';
+  let rabbit = null; // { x, y, dir, frame, timer, phase, active, speed, targetX }
+
+  function maybeSpawnRabbit() {
+    if (rabbit && rabbit.active) return;
+    // Très rare : ~0.3% par frame quand visible (~1 toutes les 2-3 min)
+    if (Math.random() > 0.003) return;
+    rabbit = {
+      x: Math.random() < 0.5 ? -40 : w + 40,  // démarre hors écran
+      y: h - 18,  // au niveau du sol
+      dir: Math.random() < 0.5 ? 1 : -1,
+      frame: 0,
+      timer: 0,
+      phase: 0, // 0=entrée, 1=traversée, 2=sortie
+      active: true,
+      speed: R(0.8, 1.4),
+      targetX: Math.random() < 0.5 ? w + 60 : -60,
+      hopPhase: 0,
+      hopTimer: 0,
+    };
+  }
+
+  function updateRabbit(dt) {
+    if (!rabbit || !rabbit.active) return;
+    rabbit.timer += dt;
+    rabbit.hopTimer += dt;
+
+    // Animation des frames (saut toutes les ~400ms)
+    if (rabbit.hopTimer > 400) {
+      rabbit.hopTimer = 0;
+      rabbit.frame = (rabbit.frame + 1) % RABBIT_FRAMES.length;
+    }
+
+    // Mouvement horizontal
+    rabbit.x += rabbit.dir * rabbit.speed * dt * 0.3;
+
+    // Interaction avec l'herbe : pousse les brins sur son passage
+    if (rabbit.phase === 1) {
+      const pushRadius = 35;
+      for (const p of plants) {
+        const dx = p.x - rabbit.x;
+        if (Math.abs(dx) < pushRadius && p.y > h - p.len * p.ch - 60) {
+          const force = (1 - Math.abs(dx) / pushRadius) * 15;
+          p.push += (dx < 0 ? -1 : 1) * force * 0.1;
+        }
+      }
+    }
+
+    // Gestion des phases
+    if (rabbit.phase === 0) {
+      // Entrée : attend d'être bien dans l'écran
+      if ((rabbit.dir === 1 && rabbit.x > 20) || (rabbit.dir === -1 && rabbit.x < w - 20)) {
+        rabbit.phase = 1;
+      }
+    } else if (rabbit.phase === 1) {
+      // Traversée : continue jusqu'au bord opposé
+      if ((rabbit.dir === 1 && rabbit.x > w - 30) || (rabbit.dir === -1 && rabbit.x < 30)) {
+        rabbit.phase = 2;
+      }
+    } else if (rabbit.phase === 2) {
+      // Sortie : disparait hors écran
+      if ((rabbit.dir === 1 && rabbit.x > w + 50) || (rabbit.dir === -1 && rabbit.x < -50)) {
+        rabbit.active = false;
+        rabbit = null;
+        // Prochain lapin dans longtemps
+        setTimeout(() => {}, R(30000, 90000));
+      }
+    }
+  }
+
+  function drawRabbit(t) {
+    if (!rabbit || !rabbit.active) return;
+    const frames = RABBIT_FRAMES[rabbit.frame];
+    ctx.font = 'bold 13px "JetBrains Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'bottom';
+    // Corps du lapin
+    ctx.fillStyle = RABBIT_COLOR;
+    frames.forEach((line, i) => {
+      ctx.fillText(line, rabbit.x, rabbit.y - (frames.length - 1 - i) * 14);
+    });
+    // Yeux (clignotent parfois)
+    if (rabbit.frame !== 3) {
+      ctx.fillStyle = RABBIT_EYE;
+      const eyeOffset = rabbit.dir === 1 ? 3 : -3;
+      ctx.fillText('●', rabbit.x + eyeOffset, rabbit.y - (frames.length - 2) * 14 + 2);
+      ctx.fillText('●', rabbit.x + eyeOffset + 8, rabbit.y - (frames.length - 2) * 14 + 2);
+    }
+  }
+
   const make = (p) => Object.assign({ phase: R(0, 6.28), push: 0, speed: 0, curl: Math.random() < 0.17 ? R(22, 42) * (Math.random() < 0.5 ? -1 : 1) : 0 }, p);
 
   function build() {
@@ -152,9 +256,17 @@
     else { mouse.sx += (mouse.x - mouse.sx) * 0.18; mouse.sy += (mouse.y - mouse.sy) * 0.18; }
     const still = calm.matches;
     const progress = still ? 1 : Math.min(1, (now - start) / GROW_MS);
+    const dt = now - (draw.lastNow || now);
+    draw.lastNow = now;
+
     ctx.clearRect(0, 0, w, h);
     ctx.textAlign = 'center';
+
+    // Lapin rare
+    maybeSpawnRabbit();
+    updateRabbit(dt);
     for (const p of plants) drawPlant(p, now / 1000, progress, still);
+    drawRabbit(now / 1000);
   }
 
   function loop(now) {
